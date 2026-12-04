@@ -72,4 +72,21 @@ class PaymentController extends Controller
             'data' => $payment
         ], 200);
     }
+
+    public function destroy($id)
+    {
+        $payment = Payment::find($id);
+
+        if (!$payment) {
+            return response()->json([
+                'message' => 'Payment not found.'
+            ], 404);
+        }
+
+        $payment->delete();
+
+        return response()->json([
+            'message' => 'Payment deleted sucessfully.'
+        ], 200);
+    }
 }
