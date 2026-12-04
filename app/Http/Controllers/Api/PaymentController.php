@@ -22,7 +22,7 @@ class PaymentController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Payment created successfully!',
+            'message' => 'Payment created successfully.',
             'data' => $payment
         ], 201);
     }
@@ -40,7 +40,7 @@ class PaymentController extends Controller
 
         if(!$payment) {
             return response()->json([
-                'message' => 'Payment no found.'
+                'message' => 'Payment not found.'
             ], 404);
         }
 
@@ -55,7 +55,7 @@ class PaymentController extends Controller
 
         if (!$payment) {
             return response()->json([
-                'message' => 'payment no found.'
+                'message' => 'Payment not found.'
             ], 404);
         }
 
@@ -68,7 +68,7 @@ class PaymentController extends Controller
         $payment->update($validated);
 
         return response()->json([
-            'message' => 'Payment updated sucessfully.',
+            'message' => 'Payment updated successfully.',
             'data' => $payment
         ], 200);
     }
@@ -86,7 +86,7 @@ class PaymentController extends Controller
         $payment->delete();
 
         return response()->json([
-            'message' => 'Payment deleted sucessfully.'
+            'message' => 'Payment deleted successfully.'
         ], 200);
     }
 }
