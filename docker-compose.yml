@@ -1,0 +1,45 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payments-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_CONNECTION: pgsql
+      APP_ENV: docker
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: pagamentos
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      JUNTOS_SEFAZ_BASE_URL: ${JUNTOS_SEFAZ_BASE_URL}
+      JUNTOS_SEFAZ_TOKEN: ${JUNTOS_SEFAZ_TOKEN}
+
+  db:
+    image: postgres:16
+    container_name: payments-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pagamentos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pagamentos"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
