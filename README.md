@@ -1,58 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Payments API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este projeto foi desenvolvido como parte de um desafio técnico. A ideia foi criar uma API para gerenciar pagamentos, permitindo cadastrar, consultar, atualizar e excluir transações, além de integrar com o gateway Juntos Se Faz.
 
-## About Laravel
+Durante o desenvolvimento, procurei manter o código organizado, separar as responsabilidades e trabalhar com boas práticas para facilitar a manutenção e futuras melhorias.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tecnologias utilizadas
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3
+- Laravel 13
+- PostgreSQL
+- Docker e Docker Compose
+- Swagger / OpenAPI
+- PHPUnit
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## O que a API faz?
 
-## Learning Laravel
+Atualmente, a API permite:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Cadastrar novos pagamentos.
+- Listar os pagamentos cadastrados, com paginação.
+- Consultar um pagamento pelo ID.
+- Atualizar os dados de um pagamento.
+- Excluir um pagamento.
+- Enviar pagamentos para o gateway Juntos Se Faz.
+- Armazenar os dados e as respostas recebidas do gateway.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Também implementei validações para os dados enviados e tratamento de erros durante a comunicação com o serviço externo.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Como executar o projeto
 
-## Agentic Development
+Escolhi utilizar Docker para facilitar a configuração do ambiente e evitar que seja necessário instalar e configurar o banco de dados manualmente.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Pré-requisitos
+
+- Docker Desktop
+- Docker Compose
+
+### 1. Clonar o projeto
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/julianguedes/payments-api.git
+cd payments-api
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Configurar o ambiente
 
-## Contributing
+Crie os arquivos de configuração:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+Copy-Item .env.example .env
+Copy-Item .env.example .env.docker
+```
 
-## Code of Conduct
+No arquivo `.env.docker`, configure os dados do banco:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=pagamentos
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+```
 
-## Security Vulnerabilities
+Configure também o acesso ao gateway:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+JUNTOS_SEFAZ_BASE_URL=https://www.juntosefaz.com.br/gateway/api/v1
+JUNTOS_SEFAZ_TOKEN=seu_token
+```
 
-## License
+O token deve ser substituído por uma credencial válida. Não compartilhe nem envie esse arquivo para o GitHub.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. Subir o ambiente
+
+Com os arquivos configurados, execute:
+
+```bash
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+```
+
+### 4. Criar as tabelas
+
+Depois que os containers estiverem iniciados, execute:
+
+```bash
+docker compose exec app php artisan migrate
+```
+
+API estará disponível em:
+
+`http://localhost:8000`
+
+## Documentação da API
+
+Utilizei Swagger para documentar os endpoints e facilitar os testes das requisições.
+
+A documentação interativa pode ser acessada em:
+
+`http://localhost:8000/api/documentation`
+
+## Endpoints disponíveis
+
+| Método | Endpoint | O que faz |
+|---|---|---|
+| GET | `/api/payments` | Lista os pagamentos |
+| POST | `/api/payments` | Cria um pagamento |
+| GET | `/api/payments/{id}` | Consulta um pagamento |
+| PUT | `/api/payments/{id}` | Atualiza um pagamento |
+| DELETE | `/api/payments/{id}` | Exclui um pagamento |
+
+### Exemplo de requisição
+
+Para criar um pagamento, basta enviar uma requisição `POST` para `/api/payments` com os dados:
+
+```json
+{
+    "description": "Monthly subscription",
+    "amount": 99.90,
+    "payment_method": "pix"
+}
+```
+
+A API registra o pagamento e realiza a comunicação com o gateway, armazenando também as informações retornadas pela integração.
+
+## Integração com Juntos Se Faz
+
+A integração foi feita utilizando Bearer Token, com as credenciais armazenadas em variáveis de ambiente.
+
+Quando um pagamento é criado, a API envia os dados para o gateway e registra a resposta recebida, incluindo o identificador da transação e seu status.
+
+Durante os testes, utilizei o ambiente de staging disponibilizado pelo gateway. Por isso, as transações realizadas são simuladas e não representam pagamentos reais.
+
+## Testes
+
+Também desenvolvi testes automatizados para verificar o funcionamento da API, incluindo operações de cadastro, consulta, atualização, exclusão, validações e integração com o gateway.
+
+Para executar os testes, utilize:
+
+```bash
+docker compose exec app php artisan test
+```
+
+Os testes utilizam SQLite em memória e mocks HTTP para simular as respostas do gateway.
+
+## Sobre o desenvolvimento
+
+Durante a construção do projeto, utilizei ferramentas de inteligência artificial como apoio para pesquisar soluções, tirar dúvidas, revisar implementações e resolver alguns problemas encontrados no caminho.
+
+Todas as alterações foram acompanhadas e testadas durante o desenvolvimento.
