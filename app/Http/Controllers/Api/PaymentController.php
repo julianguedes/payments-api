@@ -48,4 +48,28 @@ class PaymentController extends Controller
             'data' => $payment
         ], 200);
     }
+
+    public function update(Request $request, $id)
+    {
+        $payment = Payment::find($id);
+
+        if (!$payment) {
+            return response()->json([
+                'message' => 'payment no found.'
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'description' => 'sometimes|required|string|max:255',
+            'amount' => 'sometimes|required|numeric|min:0.01',
+            'payment_method' => 'sometimes|nullable|string|max:100',
+        ]);
+
+        $payment->update($validated);
+
+        return response()->json([
+            'message' => 'Payment updated sucessfully.',
+            'data' => $payment
+        ], 200);
+    }
 }
