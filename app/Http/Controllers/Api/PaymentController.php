@@ -26,4 +26,26 @@ class PaymentController extends Controller
             'data' => $payment
         ], 201);
     }
+
+    public function index()
+    {
+        $payments = Payment::latest()->paginate(10);
+
+        return response()->json($payments, 200);
+    }
+
+    public function show($id)
+    {
+        $payment = Payment::find($id);
+
+        if(!$payment) {
+            return response()->json([
+                'message' => 'Payment no found.'
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $payment
+        ], 200);
+    }
 }
