@@ -20,8 +20,6 @@ services:
       DB_DATABASE: pagamentos
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
-      JUNTOS_SEFAZ_BASE_URL: ${JUNTOS_SEFAZ_BASE_URL}
-      JUNTOS_SEFAZ_TOKEN: ${JUNTOS_SEFAZ_TOKEN}
 
   db:
     image: postgres:16
