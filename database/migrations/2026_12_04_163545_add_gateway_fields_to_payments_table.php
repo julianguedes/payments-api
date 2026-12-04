@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('payments', function (Blueprint $table) {
+            $table->string('gateway_transaction_id')->nullable();
+            $table->json('gateway_response')->nullable();
+            $table->string('gateway_status')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('payments', function (Blueprint $table) {
+            $table->dropColumn([
+                'gateway_transaction_id',
+                'gateway_response',
+                'gateway_status',
+            ]);
+        });
+    }
+};

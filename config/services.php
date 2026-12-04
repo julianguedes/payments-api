@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'juntos_sefaz' => [
+        'base_url' => env('JUNTOS_SEFAZ_BASE_URL'),
+        'token' => env('JUNTOS_SEFAZ_TOKEN'),
+    ],
 ];

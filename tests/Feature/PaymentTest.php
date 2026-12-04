@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -58,7 +59,7 @@ class PaymentTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonFragment([
                 'description' => 'Updated subscription',
-                'amount' => 149.00,
+                'amount' => '149.00',
                 'payment_method' => 'Credit Card',
                 'message' => 'Payment updated successfully.',
             ]);
@@ -91,9 +92,9 @@ class PaymentTest extends TestCase
             ]);
     }
 
-        public function test_returns_404_when_updating_nonexistent_payment(): void
+    public function test_returns_404_when_updating_nonexistent_payment(): void
     {
-        $response = $this->putJson('/api/payments/9999',[
+        $response = $this->putJson('/api/payments/9999', [
             'description' => 'Updated payment',
             'amount' => 150.00
         ]);
@@ -162,7 +163,7 @@ class PaymentTest extends TestCase
         ]);
     }
 
-    public function test_returns_eempty_list_when_no_payments_exist(): void
+    public function test_returns_empty_list_when_no_payments_exist(): void
     {
         $response = $this->getJson('/api/payments');
 
@@ -170,5 +171,44 @@ class PaymentTest extends TestCase
             ->assertJson([
                 'data' => [],
             ]);
+    }
+
+    public function test_can_create_payment_through_gateway(): void
+    {
+        Http::fake([
+            '*' => Http::response([
+                'amount' => 10.50,
+                'currency' => 'BRL',
+                'reference' => 'payment-1',
+                'method' => 'pix',
+                'id' => 'payments_test123',
+                'type' => 'payments',
+                'status' => 'pending',
+                'environment' => 'staging',
+                'simulated' => true,
+                'pix_code' => 'SIMULATED_PIX_NOT_PAYABLE',
+            ], 201),
+        ]);
+
+        $response = $this->postJson('/api/payments', [
+            'description' => 'Test payment',
+            'amount' => 10.50,
+            'payment_method' => 'pix',
+        ]);
+
+        $response->assertStatus(201);
+
+        $this->assertDatabaseHas('payments', [
+            'description' => 'Test payment',
+            'amount' => 10.50,
+            'gateway_transaction_id' => 'payments_test123',
+            'gateway_status' => 'pending',
+        ]);
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/payments')
+                && $request['amount'] == 10.50
+                && $request['currency'] === 'BRL';
+        });
     }
 }
